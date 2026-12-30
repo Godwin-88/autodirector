@@ -20,6 +20,8 @@ from services.generation.providers.base import (
 
 logger = get_logger("providers.wan")
 
+POLL_INTERVAL_SECS = 10
+
 
 class WanProvider(VideoGenProvider):
     """Wan 2.1 text-to-video via DashScope."""
@@ -30,6 +32,9 @@ class WanProvider(VideoGenProvider):
         settings = get_settings()
         self.api_key = settings.wan_api_key
         self.base_url = settings.wan_api_base_url
+        self.timeout_secs = settings.wan_job_timeout_secs
+        self.talking_model = settings.wan_talking_model
+        self.talking_resolution = settings.wan_talking_resolution
 
     async def submit_job(
         self,
@@ -39,6 +44,19 @@ class WanProvider(VideoGenProvider):
         resolution: str = "1920*1080",
     ) -> str:
         """Submit a video generation job to Wan API. Returns job_id."""
+        return await self._create_task({
+            "model": "wan2.1-t2v-plus",
+            "input": {
+                "prompt": prompt,
+                "negative_prompt": negative_prompt,
+            },
+            "parameters": {
+                "size": resolution,
+                "duration": duration_secs,
+            },
+        })
+
+    async def _create_task(self, body: dict) -> str:
         async with httpx.AsyncClient() as client:
             resp = await client.post(
                 f"{self.base_url}/services/aigc/video-generation/video-synthesis",
@@ -46,27 +64,16 @@ class WanProvider(VideoGenProvider):
                     "Authorization": f"Bearer {self.api_key}",
                     "X-DashScope-Async": "enable",
                 },
-                json={
-                    "model": "wan2.1-t2v-plus",
-                    "input": {
-                        "text": prompt,
-                        "negative_prompt": negative_prompt,
-                    },
-                    "parameters": {
-                        "size": resolution,
-                        "duration": duration_secs,
-                    },
-                },
+                json=body,
                 timeout=60,
             )
             if resp.status_code != 200:
                 raise VideoGenAPIError(
                     f"Submit failed: {resp.status_code} {resp.text}"
                 )
-            data = resp.json()
-            job_id = data.get("output", {}).get(
-                "task_id", data.get("request_id", "")
-            )
+            job_id = resp.json().get("output", {}).get("task_id", "")
+            if not job_id:
+                raise VideoGenAPIError(f"Submit returned no task_id: {resp.text}")
             logger.info("wan_job_submitted", job_id=job_id)
             return job_id
 
@@ -87,29 +94,33 @@ class WanProvider(VideoGenProvider):
     async def download_clip(self, task_id: str, output_path: str) -> Path:
         """Poll until SUCCEEDED, then download video."""
         output = Path(output_path)
-        for attempt in range(20):
-            status_data = await self.poll_status(task_id)
-            status = status_data.get("status", "")
+        output.parent.mkdir(parents=True, exist_ok=True)
+        polls = max(1, self.timeout_secs // POLL_INTERVAL_SECS)
+        for _ in range(polls):
+            data = (await self.poll_status(task_id)).get("output", {})
+            status = data.get("task_status", "")
             if status == "SUCCEEDED":
-                video_url = status_data.get("output", {}).get("video_url", "")
-                if video_url:
-                    async with httpx.AsyncClient() as client:
-                        resp = await client.get(video_url, timeout=120)
-                        output.write_bytes(resp.content)
-                    logger.info(
-                        "wan_clip_downloaded",
-                        task_id=task_id,
-                        path=str(output),
-                    )
-                    return output
-                raise VideoGenAPIError("No video_url in succeeded response")
-            elif status == "FAILED":
-                raise VideoGenAPIError(f"Job failed: {status_data}")
-            elif status in ("PENDING", "RUNNING"):
-                await asyncio.sleep(10)
-            else:
-                raise VideoGenAPIError(f"Unknown status: {status}")
-        raise VideoGenTimeoutError(f"Job {task_id} did not complete in 200s")
+                video_url = data.get("video_url", "")
+                if not video_url:
+                    raise VideoGenAPIError("No video_url in succeeded response")
+                async with httpx.AsyncClient() as client:
+                    resp = await client.get(video_url, timeout=120)
+                    if resp.status_code != 200:
+                        raise VideoGenAPIError(
+                            f"Clip download failed: {resp.status_code}"
+                        )
+                    output.write_bytes(resp.content)
+                logger.info("wan_clip_downloaded", task_id=task_id, path=str(output))
+                return output
+            if status not in ("PENDING", "RUNNING"):
+                raise VideoGenAPIError(
+                    f"Job {status or 'UNKNOWN'}: "
+                    f"{data.get('code', '')} {data.get('message', '')}".strip()
+                )
+            await asyncio.sleep(POLL_INTERVAL_SECS)
+        raise VideoGenTimeoutError(
+            f"Job {task_id} did not complete in {self.timeout_secs}s"
+        )
 
     async def generate(
         self,
@@ -118,11 +129,42 @@ class WanProvider(VideoGenProvider):
         output_path: str,
         duration_secs: int = 8,
         resolution: str = "1920*1080",
+        episode_id: str = "",
     ) -> Path:
         """Convenience: submit -> poll -> download."""
         job_id = await self.submit_job(
             prompt, negative_prompt, duration_secs, resolution
         )
+        return await self.download_clip(job_id, output_path)
+
+    async def generate_talking_shot(
+        self,
+        image_url: str,
+        audio_url: str,
+        prompt: str,
+        negative_prompt: str,
+        output_path: str,
+        duration_secs: int,
+    ) -> Path:
+        """Wan 2.7 image-to-video driven by a voice track (lip-sync)."""
+        job_id = await self._create_task({
+            "model": self.talking_model,
+            "input": {
+                "prompt": prompt,
+                "negative_prompt": negative_prompt,
+                "media": [
+                    {"type": "first_frame", "url": image_url},
+                    {"type": "driving_audio", "url": audio_url},
+                ],
+            },
+            "parameters": {
+                "resolution": self.talking_resolution,
+                "duration": duration_secs,
+                # Keep our own art direction: no automatic prompt rewriting.
+                "prompt_extend": False,
+                "watermark": False,
+            },
+        })
         return await self.download_clip(job_id, output_path)
 
 

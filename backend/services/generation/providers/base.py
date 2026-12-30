@@ -37,6 +37,7 @@ class VideoGenProvider(ABC):
         output_path: str,
         duration_secs: int = 8,
         resolution: str = "1920*1080",
+        episode_id: str = "",
     ) -> Path:
         """Generate a video clip from a text prompt.
 
@@ -46,6 +47,7 @@ class VideoGenProvider(ABC):
             output_path: Where to write the resulting .mp4.
             duration_secs: Target clip duration in seconds.
             resolution: e.g. "1920*1080" or "1080*1920".
+            episode_id: Owning episode, for providers that key uploads on it.
 
         Returns:
             Path to the generated .mp4 file.
@@ -71,6 +73,23 @@ class VideoGenProvider(ABC):
         """
         raise NotImplementedError(
             f"Provider '{self.name}' does not support image-to-video"
+        )
+
+    async def generate_talking_shot(
+        self,
+        image_url: str,
+        audio_url: str,
+        prompt: str,
+        negative_prompt: str,
+        output_path: str,
+        duration_secs: int,
+    ) -> Path:
+        """Animate a still image, lip-synced to an audio track.
+
+        Both URLs must be reachable by the provider's servers.
+        """
+        raise NotImplementedError(
+            f"Provider '{self.name}' does not support talking shots"
         )
 
     @property

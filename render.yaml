@@ -73,6 +73,10 @@ services:
         fromSecret: B2_APPLICATION_KEY
       - key: B2_KEY_ID
         fromSecret: B2_KEY_ID
+      - key: ADMIN_API_KEY
+        fromSecret: ADMIN_API_KEY
+      - key: PUBLIC_BASE_URL
+        value: https://quantifaya-api.onrender.com
 
   # ── Celery Background Worker ────────────────────────────────────────
   - type: worker
@@ -112,3 +116,13 @@ services:
         value: "wan"
       - key: BROLL_STRATEGY
         value: "off"
+      - key: B2_BUCKET_NAME
+        value: quantifaya-uploads
+      - key: B2_APPLICATION_KEY
+        fromSecret: B2_APPLICATION_KEY
+      - key: B2_KEY_ID
+        fromSecret: B2_KEY_ID
+      - key: YOUTUBE_API_KEY
+        fromSecret: YOUTUBE_API_KEY
+      - key: X_BEARER_TOKEN
+        fromSecret: X_BEARER_TOKEN

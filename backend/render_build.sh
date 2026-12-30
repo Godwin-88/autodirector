@@ -8,6 +8,7 @@ echo "Installing system dependencies (ffmpeg, Manim, LaTeX...)"
 apt-get update
 apt-get install -y \
     ffmpeg \
+    fonts-dejavu-core \
     curl \
     libcairo2-dev \
     libpango1.0-dev \

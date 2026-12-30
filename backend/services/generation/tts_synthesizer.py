@@ -67,7 +67,6 @@ class TTSSynthesizer:
         text = self.preprocess(voiceover_text)
         if not text.strip():
             # Create silent audio
-            from pathlib import Path
             output.write_bytes(b'')
             return output, 0.0
 
