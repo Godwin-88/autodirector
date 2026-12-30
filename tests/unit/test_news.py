@@ -94,6 +94,8 @@ async def load(sessions, episode_id):
     ("MPs mourn colleague at funeral", True),
     ("Al-Shabaab attack in Garissa", True),
     ("Watu wawili wameuawa", True),
+    ("Remembering the running icons we lost in 2026", True),
+    ("Party lost the by-election", False),
     ("Senate debates new housing levy", False),
     ("Party leaders to skip coalition award dinner", False),
     ("Warning over budget deadline", False),     # "war" only as a whole word

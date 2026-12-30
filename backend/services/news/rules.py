@@ -18,6 +18,7 @@ _RULES = {
     "death or killing": (
         r"kill\w*|dead|death\w*|die[sd]?|dying|murder\w*|massacre\w*|"
         r"assassinat\w*|funeral\w*|buri(?:al|ed)\w*|corpse\w*|coffin\w*|"
+        r"obituar\w*|passed away|(?:we|we've|we have) lost|rest in peace|"
         r"suicide\w*|fatal\w*|execut(?:ed|ion|ions)|mourn\w*|"
         r"kifo|vifo|kuua|ameuawa|wameuawa|mauaji|mazishi|maiti"
     ),

@@ -123,14 +123,15 @@ def group_articles(articles: List[Article], ignore: Set[str]) -> List[List[Artic
         distinct = {w for w in article.words if frequency[w] <= common}
         best, best_score = None, 0.0
         for group in groups:
-            # Compare with the lead article so groups do not drift
-            lead = {w for w in group[0].words if frequency[w] <= common}
-            shared = distinct & lead
-            if len(shared) < 2:
-                continue
-            score = len(shared) / min(len(distinct), len(lead))
-            if score >= 0.34 and score > best_score:
-                best, best_score = group, score
+            for position, other in enumerate(group):
+                theirs = {w for w in other.words if frequency[w] <= common}
+                shared = len(distinct & theirs)
+                # Later members need a stronger match, so groups do not drift
+                if shared < (2 if position == 0 else 3):
+                    continue
+                score = shared / min(len(distinct), len(theirs))
+                if score >= 0.34 and score > best_score:
+                    best, best_score = group, score
         if best is None:
             groups.append([article])
         else:

@@ -3,6 +3,7 @@ import asyncio
 import hashlib
 import json
 import math
+import os
 from pathlib import Path
 from typing import List, Optional, Tuple
 
@@ -41,6 +42,8 @@ async def speak(text: str, voice: str, rate: int, pitch: int, output: Path) -> N
     """Synthesize one line with a stock voice (never a cloned one)."""
     await edge_tts.Communicate(
         text, voice=voice, rate=f"{rate:+d}%", pitch=f"{pitch:+d}Hz",
+        # edge-tts does not read the proxy variables by itself
+        proxy=os.environ.get("HTTPS_PROXY") or None,
     ).save(str(output))
 
 
