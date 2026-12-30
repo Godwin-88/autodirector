@@ -76,6 +76,7 @@ class CogVideoXProvider(VideoGenProvider):
         output_path: str,
         duration_secs: int = 8,
         resolution: str = "1920*1080",
+        episode_id: str = "",
     ) -> Path:
         """Generate a video clip from a text prompt using CogVideoX.
 

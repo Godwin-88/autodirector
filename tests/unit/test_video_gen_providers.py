@@ -102,8 +102,7 @@ async def test_wan_provider_generate_chain():
         status_response = MagicMock()
         status_response.status_code = 200
         status_response.json.return_value = {
-            "status": "SUCCEEDED",
-            "output": {"video_url": "https://example.com/video.mp4"},
+            "output": {"task_status": "SUCCEEDED", "video_url": "https://example.com/video.mp4"},
         }
         status_response.content = b"fake-video"
 

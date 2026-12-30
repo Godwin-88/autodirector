@@ -61,6 +61,20 @@ class Settings(BaseSettings):
     colab_poll_interval_secs: int = 5
     colab_job_timeout_secs: int = 900       # 15 minutes
     colab_result_prefix: str = "colab"
+    # Wan jobs: how long to wait, and the lip-sync (image + voice) model.
+    wan_job_timeout_secs: int = 900
+    wan_talking_model: str = "wan2.7-i2v"
+    wan_talking_resolution: str = "720P"
+
+    # Baby news: trend sources (each is skipped when its key is empty)
+    youtube_api_key: str = ""
+    x_bearer_token: str = ""
+    # Shots rendered at once with a paid provider
+    news_render_concurrency: int = 3
+    # Protects the baby news admin API. Leads stay locked until it is set.
+    admin_api_key: str = ""
+    # Public address of this API, used to build tracked links
+    public_base_url: str = "http://localhost:8000"
     # B-roll strategy: off | cold_open_only | scene_transitions | full
     broll_strategy: str = "cold_open_only"
 
