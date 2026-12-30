@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{NAME}}</title>
+<style>
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #fff4d6; color: #2b2118; font: 18px/1.5 system-ui, sans-serif; }
+  main { width: min(440px, 100% - 40px); padding: 32px 0; }
+  h1 { font-size: 34px; line-height: 1.15; margin: 0 0 8px; }
+  .button, button { display: block; width: 100%; box-sizing: border-box; padding: 14px; margin: 20px 0; border: 0; border-radius: 12px; background: #b3261e; color: #fff; font: 600 18px system-ui, sans-serif; text-align: center; text-decoration: none; cursor: pointer; }
+  form { background: #fff; border-radius: 16px; padding: 20px; }
+  label { display: block; }
+  input[type=email] { width: 100%; box-sizing: border-box; padding: 12px; margin: 6px 0 14px; border: 1px solid #8a7a68; border-radius: 10px; font: inherit; }
+  .consent { font-size: 15px; }
+  .message { background: #fff; border-left: 5px solid #b3261e; padding: 12px 14px; }
+  button { margin-bottom: 0; }
+  small { display: block; margin-top: 24px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>{{NAME}}</h1>
+  <p>{{PREMISE}}</p>
+  {{MESSAGE}}
+  {{LINK}}
+  <form method="post" action="{{ACTION}}">
+    <label for="email">Get new episodes by email</label>
+    <input id="email" name="email" type="email" autocomplete="email" maxlength="254" required>
+    <input type="hidden" name="ref" value="{{REF}}">
+    <label class="consent"><input type="checkbox" name="consent" value="yes" required>
+      I agree to receive emails about this show. I can ask to be removed at any time.</label>
+    <button type="submit">Sign up</button>
+  </form>
+  <small>This show is AI-generated satire. The babies are cartoons and the dialogue is made up.</small>
+</main>
+</body>
+</html>

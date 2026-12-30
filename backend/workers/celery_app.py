@@ -9,7 +9,7 @@ celery_app = Celery(
     broker=settings.redis_url,
     backend=settings.redis_url,
     # Without this the worker starts with no registered tasks.
-    include=["workers.tasks"],
+    include=["workers.tasks", "workers.news_tasks"],
 )
 
 # Consume every queue tasks are routed to (the default is only "celery").

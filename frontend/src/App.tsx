@@ -15,6 +15,7 @@ import { SuggestionPanel } from "@/components/SuggestionPanel";
 import { StrategyBoard } from "@/components/StrategyBoard";
 import { UniversalPasteArea } from "@/components/UniversalPasteArea";
 import { MemgraphConceptSidebar } from "@/components/MemgraphConceptSidebar";
+import { BabyNews } from "@/components/news/BabyNews";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import {
   createEpisode,
@@ -367,7 +368,7 @@ export default function App() {
       <main className="container mx-auto px-4 py-6">
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
           {/* Left sidebar */}
-          <div className="lg:col-span-1 space-y-6">
+          <div className={activeTab === "news" ? "hidden" : "lg:col-span-1 space-y-6"}>
             <EpisodeForm
               onGenerate={handleGenerate}
               disabled={isGenerating}
@@ -386,9 +387,10 @@ export default function App() {
           </div>
 
           {/* Main content */}
-          <div className="lg:col-span-3 space-y-6">
+          <div className={`min-w-0 space-y-6 ${activeTab === "news" ? "lg:col-span-4" : "lg:col-span-3"}`}>
             <Tabs value={activeTab} onValueChange={setActiveTab}>
-              <TabsList>
+              <TabsList className="max-w-full justify-start overflow-x-auto">
+                <TabsTrigger value="news">Baby News</TabsTrigger>
                 <TabsTrigger value="pipeline">Pipeline</TabsTrigger>
                 <TabsTrigger value="details">Details</TabsTrigger>
                 <TabsTrigger value="sources">Sources</TabsTrigger>
@@ -396,6 +398,10 @@ export default function App() {
                 <TabsTrigger value="media">Media Library</TabsTrigger>
                 <TabsTrigger value="architecture">Architecture</TabsTrigger>
               </TabsList>
+
+              <TabsContent value="news">
+                <BabyNews />
+              </TabsContent>
 
               <TabsContent value="pipeline">
                 <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">

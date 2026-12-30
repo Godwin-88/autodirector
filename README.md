@@ -48,6 +48,27 @@
 
 ---
 
+## Baby News
+
+Short vertical comedy videos in which politicians appear as cartoon babies. Open the **Baby News** tab:
+
+1. **Show and cast**: create the show, then add at least two characters, each with a voice and a cartoon picture.
+2. **Topics**: find today's topics. A topic needs two news sources; deaths, violence and tragedies are off limits.
+3. **Episodes**: read and edit the script, make a free rough cut, then approve the paid final video.
+4. **Post and track**: copy the post text for each platform and compare clicks and sign-ups.
+
+| Setting | Needed for |
+|---------|-----------|
+| `QWEN_API_KEY` | Writing scripts |
+| `WAN_API_KEY`, `B2_*` | Final video (Wan reads pictures and voices from B2). The key's region must match `WAN_API_BASE_URL` |
+| `ADMIN_API_KEY` | Locking the Baby News API and exporting sign-ups. Set it on any public deployment |
+| `PUBLIC_BASE_URL` | Correct tracked links |
+| `YOUTUBE_API_KEY`, `X_BEARER_TOKEN` | Optional extra trend sources |
+
+Code: `backend/services/news/`, `backend/api/routes/news.py`, `frontend/src/components/news/`. To add a country, add an entry to `services/news/countries.py`.
+
+---
+
 ## Architecture
 
 ### System Architecture Diagram

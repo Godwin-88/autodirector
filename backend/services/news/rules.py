@@ -4,6 +4,7 @@ The show is innocent and even-handed: no cursing, killing, war, ethnic or
 religious jokes. These word checks are a first net; the AI review in
 ``script_writer`` and the human approval step come after it.
 """
+import math
 import re
 from typing import Dict, List, Optional
 
@@ -63,6 +64,11 @@ def topic_block_reason(texts: List[str]) -> Optional[str]:
 
 def estimate_secs(lines: List[str]) -> float:
     return sum(len(l.split()) / WORDS_PER_SEC + SHOT_PADDING_SECS for l in lines)
+
+
+def billed_secs(lines: List[str]) -> int:
+    """Seconds a paid provider would bill: whole seconds, at least 2 a shot."""
+    return sum(max(2, math.ceil(estimate_secs([line]))) for line in lines)
 
 
 def check_script(shots: List[Dict[str, str]], camps: Dict[str, str],
